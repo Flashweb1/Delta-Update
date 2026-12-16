@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { articles } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Article as ArticleRow } from "@/db/schema";
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,6 +22,24 @@ export async function findReaderArticle(
   if (!article) return null;
   if (article.status !== "published" && !authed) return null;
   return article;
+}
+
+/** Other published stories, same desk first, then the most recent. */
+export async function findRelatedArticles(
+  excludeId: string,
+  category: string,
+  limit = 3,
+): Promise<ArticleRow[]> {
+  const recent = await db
+    .select()
+    .from(articles)
+    .where(and(eq(articles.status, "published"), ne(articles.id, excludeId)))
+    .orderBy(desc(articles.publishedAtTs), desc(articles.createdAt))
+    .limit(12);
+
+  const sameDesk = recent.filter((row) => row.category === category);
+  const others = recent.filter((row) => row.category !== category);
+  return [...sameDesk, ...others].slice(0, limit);
 }
 
 /**

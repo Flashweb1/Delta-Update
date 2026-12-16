@@ -326,18 +326,6 @@ export default function AdminPage() {
     }
   };
 
-  const handleSeedDatabase = async () => {
-    if (!window.confirm("Seed sample newsroom stories if the database is empty?")) return;
-    try {
-      const response = await fetch("/api/seed", { method: "POST" });
-      const result = await response.json();
-      showToast(result.message || "Sample data checked.");
-      await loadAllData(true);
-    } catch {
-      showToast("Unable to seed the database.");
-    }
-  };
-
   const handleAddTicker = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!tickerText.trim()) return;
@@ -637,11 +625,6 @@ export default function AdminPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {activeTab === "overview" && (
-                <button type="button" onClick={handleSeedDatabase} className="hidden h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 md:inline-flex">
-                  <Database className="h-3.5 w-3.5" /> Sample data
-                </button>
-              )}
               {(activeTab === "overview" || activeTab === "articles" || activeTab === "tips") && (
                 <button type="button" onClick={openCreateModal} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#ba202c] px-3.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#a51925] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2">
                   <Plus className="h-4 w-4" />
@@ -665,7 +648,7 @@ export default function AdminPage() {
                       { label: "Published stories", value: formatNumber(publishedCount), note: `${draftCount} draft${draftCount === 1 ? "" : "s"} in the desk`, icon: FileText, color: "text-blue-700", bg: "bg-blue-50" },
                       { label: "Total readership", value: formatNumber(stats.totalViews), note: "Article page views", icon: BarChart3, color: "text-emerald-700", bg: "bg-emerald-50" },
                       { label: "Reader engagement", value: formatNumber(totalEngagement), note: `${formatNumber(stats.totalLikes)} likes · ${formatNumber(stats.totalShares)} shares`, icon: Activity, color: "text-violet-700", bg: "bg-violet-50" },
-                      { label: "Newsletter audience", value: formatNumber(stats.totalSubscribers || subscribers.length), note: "Morning Dispatch subscribers", icon: Users, color: "text-amber-700", bg: "bg-amber-50" },
+                      { label: "Newsletter audience", value: formatNumber(stats.totalSubscribers || subscribers.length), note: "Nigeria Local Brief subscribers", icon: Users, color: "text-amber-700", bg: "bg-amber-50" },
                     ].map((metric) => {
                       const Icon = metric.icon;
                       return (
@@ -697,7 +680,25 @@ export default function AdminPage() {
                       {articles.length === 0 ? (
                         <EmptyState title="No stories yet" message="Publish your first update to start the newsroom feed." action={<button type="button" onClick={openCreateModal} className="mt-3 rounded-lg bg-[#ba202c] px-3 py-2 text-xs font-bold text-white">Create a story</button>} />
                       ) : (
-                        <div className="overflow-x-auto">
+                        <>
+                        <ul className="divide-y divide-slate-100 sm:hidden">
+                          {articles.slice(0, 6).map((article) => (
+                            <li key={article.id}>
+                              <button type="button" onClick={() => openEditModal(article)} className="block w-full px-4 py-3.5 text-left transition hover:bg-slate-50/70">
+                                <span className="line-clamp-2 text-xs font-semibold leading-snug text-slate-800">{article.title}</span>
+                                <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-slate-500">
+                                  <StatusPill status={article.status} />
+                                  <span>{article.category}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="tabular-nums">{formatNumber(article.views)} views</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{formatDate(article.publishedAt)}</span>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="hidden overflow-x-auto sm:block">
                           <table className="w-full min-w-[650px] text-left text-xs">
                             <thead className="bg-slate-50/80 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">
                               <tr><th className="px-5 py-3">Headline</th><th className="px-3 py-3">Desk</th><th className="px-3 py-3">Status</th><th className="px-3 py-3 text-right">Views</th><th className="px-5 py-3 text-right">Published</th></tr>
@@ -718,6 +719,7 @@ export default function AdminPage() {
                             </tbody>
                           </table>
                         </div>
+                        </>
                       )}
                     </div>
 
@@ -785,7 +787,32 @@ export default function AdminPage() {
                       <option>All stories</option><option>published</option><option>draft</option>
                     </select>
                   </div>
-                  <div className="overflow-x-auto">
+                  <ul className="divide-y divide-slate-100 sm:hidden">
+                    {filteredArticles.map((article) => (
+                      <li key={article.id} className="px-4 py-3.5">
+                        <div className="flex gap-3">
+                          <Image src={article.imageUrl} alt="" width={64} height={48} className="h-12 w-16 shrink-0 rounded-md bg-slate-100 object-cover" />
+                          <div className="min-w-0 flex-1">
+                            <p className="line-clamp-2 text-xs font-semibold leading-snug text-slate-800">{article.title}</p>
+                            <p className="mt-1 truncate text-[10px] text-slate-400">{article.category} · {article.lga} · {formatNumber(article.views)} views</p>
+                          </div>
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                          <StatusPill status={article.status} />
+                          {article.isBreaking && <span className="rounded bg-red-50 px-1.5 py-1 text-[9px] font-bold text-red-700">Breaking</span>}
+                          {article.isFeatured && <span className="rounded bg-blue-50 px-1.5 py-1 text-[9px] font-bold text-blue-800">Lead</span>}
+                          <span className="ml-auto inline-flex items-center gap-1">
+                            <button type="button" onClick={() => void updateArticleFlag(article, "isBreaking")} className={`rounded-md border px-2 py-1.5 text-[10px] font-bold ${article.isBreaking ? "border-red-200 bg-red-50 text-red-700" : "border-slate-200 text-slate-500"}`}><Flame className="mr-1 inline h-3 w-3" />{article.isBreaking ? "Live" : "Alert"}</button>
+                            <button type="button" onClick={() => void updateArticleFlag(article, "isFeatured")} className="rounded-md border border-slate-200 px-2 py-1.5 text-[10px] font-bold text-slate-500">{article.isFeatured ? "Lead" : "Feature"}</button>
+                            <button type="button" onClick={() => openEditModal(article)} className="rounded-md border border-slate-200 px-2.5 py-1.5 text-[10px] font-semibold text-slate-600">Edit</button>
+                            <button type="button" onClick={() => void handleDeleteArticle(article.id)} aria-label={`Delete ${article.title}`} className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                    {filteredArticles.length === 0 && <li><EmptyState title="No matching stories" message="Try a different search or clear the selected filters." /></li>}
+                  </ul>
+                  <div className="hidden overflow-x-auto sm:block">
                     <table className="w-full min-w-[900px] text-left text-xs">
                       <thead className="bg-white text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500">
                         <tr><th className="px-5 py-3">Story</th><th className="px-3 py-3">Desk / location</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Placement</th><th className="px-3 py-3 text-right">Views</th><th className="px-5 py-3 text-right">Actions</th></tr>
@@ -939,7 +966,6 @@ export default function AdminPage() {
                         { name: "Community tips", count: tips.length, icon: Send },
                       ].map((row) => { const Icon = row.icon; return <div key={row.name} className="flex items-center justify-between px-5 py-3"><span className="flex items-center gap-2.5 text-xs font-medium text-slate-600"><Icon className="h-3.5 w-3.5 text-slate-400" />{row.name}</span><span className="rounded-md bg-slate-100 px-2 py-1 text-[10px] font-bold tabular-nums text-slate-600">{row.count}</span></div>; })}
                     </div>
-                    <div className="border-t border-slate-100 p-4"><button type="button" onClick={handleSeedDatabase} className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"><Database className="h-3.5 w-3.5" /> Check / seed sample data</button></div>
                   </section>
                 </div>
               )}

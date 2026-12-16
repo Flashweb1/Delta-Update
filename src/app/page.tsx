@@ -10,7 +10,7 @@ import SubmitTipModal from "@/components/SubmitTipModal";
 import PollWidget from "@/components/PollWidget";
 import NewsletterWidget from "@/components/NewsletterWidget";
 import Footer from "@/components/Footer";
-import { Radio, Send, Compass, ChevronRight, TrendingUp } from "lucide-react";
+import { Radio, ChevronRight, TrendingUp } from "lucide-react";
 import type { Article, BreakingTicker } from "@/lib/view";
 import { NEWS_DESKS, NIGERIA_REGION_FILTERS, matchesNewsDesk, matchesNewsRegion } from "@/lib/nigeria";
 import { MOCK_ARTICLES, MOCK_TICKERS } from "@/lib/mockNews";
@@ -91,7 +91,10 @@ export default function HomePage() {
     selectedRegion === "All Nigeria"
       ? featuredArticle
       : filteredArticles.find((article) => article.isFeatured) || filteredArticles[0];
-  const secondaryArticles = filteredArticles.filter((article) => article.id !== heroArticle?.id).slice(0, 3);
+  const secondaryArticles = filteredArticles
+    .filter((article) => article.id !== heroArticle?.id)
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 3);
   const showHero = activeCategory === "All Nigeria" && !searchQuery;
   const regularStreamArticles = filteredArticles.filter(
     (article) => !showHero || article.id !== heroArticle?.id,
@@ -301,44 +304,6 @@ export default function HomePage() {
               </ol>
             </div>
 
-            {/* Regional desk */}
-            <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
-              <div className="flex items-center space-x-2 text-brand-ink">
-                <Compass className="h-4 w-4 text-blue-600" />
-                <h3 className="text-xs font-extrabold uppercase tracking-wide">Niger Delta regional desk</h3>
-              </div>
-              <div className="space-y-2.5 text-xs">
-                {[
-                  { label: "Warri Seaport Terminal", value: "Operational · High flow", tone: "text-emerald-600" },
-                  { label: "Escravos Crude Offtake", value: "1.45M bbls/day", tone: "text-blue-600" },
-                  { label: "Asaba Cargo Terminal", value: "Export ready", tone: "text-purple-700" },
-                  { label: "Delta Grid Supply", value: "320MW average", tone: "text-amber-600" },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 p-2.5"
-                  >
-                    <span className="font-semibold text-slate-700">{item.label}</span>
-                    <span className={`font-bold ${item.tone}`}>{item.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Tip CTA */}
-            <div className="space-y-2 rounded-2xl bg-gradient-to-br from-red-600 to-red-700 p-5 text-center text-white shadow-md">
-              <Send className="mx-auto h-6 w-6 text-yellow-300" />
-              <h4 className="text-sm font-extrabold">Be a community reporter</h4>
-              <p className="text-xs leading-relaxed text-red-100">
-                Break the news first. Send pictures, audio notes and eyewitness accounts from your town.
-              </p>
-              <button
-                onClick={() => setIsTipModalOpen(true)}
-                className="mt-2 w-full cursor-pointer rounded-lg bg-white py-2 text-xs font-bold text-red-700 shadow-xs transition hover:bg-red-50"
-              >
-                Send news scoop
-              </button>
-            </div>
           </aside>
         </div>
       </main>
@@ -351,7 +316,13 @@ export default function HomePage() {
         onViewed={handleViewed}
       />
       <SubmitTipModal isOpen={isTipModalOpen} onClose={() => setIsTipModalOpen(false)} />
-      <Footer onOpenTipModal={() => setIsTipModalOpen(true)} />
+      <Footer
+        onOpenTipModal={() => setIsTipModalOpen(true)}
+        onSelectDesk={(desk) => {
+          setActiveCategory(desk);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
     </div>
   );
 }

@@ -17,7 +17,9 @@ export const pool =
     connectionString: databaseUrl,
     max: 5,
     idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 10_000,
+    // A cold TLS handshake through Supabase's shared pooler can exceed 10s
+    // on slow networks; failing that early turned a slow page into an error page.
+    connectionTimeoutMillis: 20_000,
   });
 
 if (process.env.NODE_ENV !== "production") {

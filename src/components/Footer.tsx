@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Globe2, Mail, MapPin, Send, Shield } from "lucide-react";
+import { Globe2, Mail, MapPin, Send } from "lucide-react";
+import { NEWS_DESKS } from "@/lib/nigeria";
+
+const FOOTER_DESKS = NEWS_DESKS.filter((desk) => desk !== "All Nigeria");
 
 const ZONES = [
   "North Central",
@@ -11,7 +14,13 @@ const ZONES = [
   "South West",
 ];
 
-export default function Footer({ onOpenTipModal }: { onOpenTipModal: () => void }) {
+export default function Footer({
+  onOpenTipModal,
+  onSelectDesk,
+}: {
+  onOpenTipModal: () => void;
+  onSelectDesk: (desk: string) => void;
+}) {
   const currentYear = new Date().getFullYear();
 
   return (
@@ -46,12 +55,17 @@ export default function Footer({ onOpenTipModal }: { onOpenTipModal: () => void 
           <div className="space-y-3 lg:col-span-3">
             <h2 className="border-l-2 border-red-500 pl-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white">News desks</h2>
             <ul className="space-y-2 text-xs text-slate-400">
-              <li>National news & public affairs</li>
-              <li>Business & economy</li>
-              <li>Cities & communities</li>
-              <li>Energy & environment</li>
-              <li>Security, sports & culture</li>
-              <li className="font-semibold text-blue-200">Delta & Niger Delta regional desk</li>
+              {FOOTER_DESKS.map((desk) => (
+                <li key={desk}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectDesk(desk)}
+                    className={`text-left transition hover:text-white ${desk === "Delta & Niger Delta" ? "font-semibold text-blue-200" : ""}`}
+                  >
+                    {desk}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -70,8 +84,8 @@ export default function Footer({ onOpenTipModal }: { onOpenTipModal: () => void 
             <button type="button" onClick={onOpenTipModal} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-red-700">
               <Send className="h-3.5 w-3.5" /> Send a news tip
             </button>
-            <Link href="/admin" className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:border-slate-500 hover:text-white">
-              <Shield className="h-3.5 w-3.5" /> Newsroom CMS <ArrowUpRight className="h-3 w-3" />
+            <Link href="/contact" className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-blue-200 transition hover:border-slate-500 hover:text-white">
+              <Mail className="h-3.5 w-3.5" /> Contact the newsroom
             </Link>
           </div>
         </div>
@@ -87,7 +101,7 @@ export default function Footer({ onOpenTipModal }: { onOpenTipModal: () => void 
         <div className="flex flex-col items-center justify-between gap-3 pt-5 text-[10px] text-slate-500 sm:flex-row">
           <p>© {currentYear} Delta Updates Media Network. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <span>Independent reporting</span><span aria-hidden="true">·</span><span>Community first</span><span aria-hidden="true">·</span><Link href="/admin" className="text-blue-300 transition hover:text-white">Editorial workspace</Link>
+            <span>Independent reporting</span><span aria-hidden="true">·</span><span>Community first</span><span aria-hidden="true">·</span><span>News · People · Development</span>
           </div>
         </div>
       </div>

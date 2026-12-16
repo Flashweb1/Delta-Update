@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Eye, Clock, Flame, MapPin, ChevronRight, Sparkles, Heart } from "lucide-react";
 import type { Article } from "@/lib/view";
 
@@ -64,7 +65,7 @@ export default function HeroSection({
               sizes="(max-width: 1024px) 100vw, 66vw"
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07172c] via-[#07172c]/75 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#07172c] via-[#07172c]/90 via-45% to-[#07172c]/15" />
             <div className="absolute left-4 top-4 z-10 flex flex-wrap gap-2 sm:left-6 sm:top-6">
               <span className="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-md">
                 <Flame className="h-3.5 w-3.5" /> Lead story
@@ -100,12 +101,12 @@ export default function HeroSection({
             </div>
           </button>
 
-          <div className="flex flex-col justify-between space-y-4 lg:col-span-4">
+          <div className="flex flex-col gap-4 lg:col-span-4">
             <div className="flex items-center justify-between rounded-xl bg-[#0b2545] px-4 py-3 text-white shadow-xs">
               <span className="flex items-center gap-2 text-sm font-bold tracking-wide"><Sparkles className="h-4 w-4 text-amber-300" />Trending in Nigeria</span>
-              <span className="text-[10px] text-blue-200">Reader picks</span>
+              <span className="text-[10px] text-blue-200">Most viewed</span>
             </div>
-            <div className="flex flex-1 flex-col gap-3">
+            <div className="flex flex-col gap-3">
               {secondaryArticles.slice(0, 3).map((article, index) => (
                 <button
                   type="button"
@@ -124,10 +125,17 @@ export default function HeroSection({
               ))}
               {secondaryArticles.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-xs text-slate-500">More stories from this area are on the way.</p>}
             </div>
-            <div className="rounded-xl bg-gradient-to-r from-red-700 to-red-600 p-3.5 text-white shadow-md">
+            {/* flex-1: fills whatever height the trending list leaves beside the lead story, so the column never ends in a blank gap. */}
+            <Link
+              href="/about"
+              className="group flex flex-1 flex-col justify-end rounded-xl bg-gradient-to-br from-red-700 to-red-600 p-4 text-white shadow-md transition hover:from-red-800 hover:to-red-700"
+            >
               <p className="text-[10px] font-bold uppercase tracking-wider text-red-100">Our founding regional desk</p>
-              <p className="mt-1 text-xs font-bold">Delta & Niger Delta reporting, with a national outlook.</p>
-            </div>
+              <p className="mt-1 text-sm font-bold leading-snug">Delta & Niger Delta reporting, with a national outlook.</p>
+              <span className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-red-100 transition group-hover:text-white">
+                About our newsroom <ChevronRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
           </div>
         </div>
       )}
