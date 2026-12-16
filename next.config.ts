@@ -32,6 +32,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // DATABASE_URL points pg at certs/ via sslrootcert. Nothing imports that
+  // file, so without this it is left out of the serverless bundle and every
+  // database connection on Vercel fails before it starts.
+  outputFileTracingIncludes: {
+    "/**": ["./certs/**"],
+  },
   images: {
     remotePatterns: [
       ...ALLOWED_IMAGE_HOSTS.map((host) => ({
