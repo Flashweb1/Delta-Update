@@ -5,6 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { badRequest, serverError, tooManyRequests } from "@/lib/http";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 import { firstIssue, reactSchema } from "@/lib/validation";
+import { UUID_PATTERN } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export async function POST(
     }
 
     const articleId = id;
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(articleId)) {
+    if (!UUID_PATTERN.test(articleId)) {
       return badRequest("Invalid article id");
     }
 

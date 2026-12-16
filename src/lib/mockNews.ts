@@ -1,9 +1,11 @@
-import type { Article, BreakingTicker } from "@/lib/view";
+import type { Article, BreakingTicker, PollSnapshot } from "@/lib/view";
+
+export type { PollSnapshot };
 
 const now = Date.now();
 const hoursAgo = (hours: number) => new Date(now - hours * 60 * 60 * 1000);
 
-type RawArticle = Omit<Article, "id" | "tags" | "publishedAt" | "createdAt" | "updatedAt"> & {
+type RawArticle = Omit<Article, "id" | "tags" | "publishedAt" | "createdAt" | "updatedAt" | "imageCredit"> & {
   id: number;
   publishedAt: Date;
   createdAt: Date;
@@ -266,6 +268,7 @@ const RAW_ARTICLES: RawArticle[] = [
 export const MOCK_ARTICLES: Article[] = RAW_ARTICLES.map((article) => ({
   ...article,
   id: `00000000-0000-4000-8000-${String(article.id).padStart(12, "0")}`,
+  imageCredit: null,
   tags: [article.lga],
   publishedAt: article.publishedAt.toISOString(),
   createdAt: article.createdAt.toISOString(),
@@ -314,13 +317,6 @@ export const MOCK_TICKERS: BreakingTicker[] = RAW_TICKERS.map((ticker) => ({
   id: `00000000-0000-4000-9000-${String(ticker.id).padStart(12, "0")}`,
   createdAt: ticker.createdAt.toISOString(),
 }));
-
-export type PollSnapshot = {
-  question: string;
-  options: string[];
-  results: Record<string, number>;
-  totalVotes: number;
-};
 
 export const MOCK_POLL: PollSnapshot = {
   question: "Which issue should get the most attention from state governments this year?",

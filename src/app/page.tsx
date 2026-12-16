@@ -13,7 +13,7 @@ import Footer from "@/components/Footer";
 import { Radio, Send, Compass, ChevronRight, TrendingUp } from "lucide-react";
 import type { Article, BreakingTicker } from "@/lib/view";
 import { NEWS_DESKS, NIGERIA_REGION_FILTERS, matchesNewsDesk, matchesNewsRegion } from "@/lib/nigeria";
-import { MOCK_ARTICLES, MOCK_TICKERS, MOCK_POLL } from "@/lib/mockNews";
+import { MOCK_ARTICLES, MOCK_TICKERS } from "@/lib/mockNews";
 
 const DEFAULT_CATEGORIES = [...NEWS_DESKS];
 
@@ -67,6 +67,10 @@ export default function HomePage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type: "like" }),
     }).catch(() => undefined);
+  };
+
+  const handleViewed = (id: string, views: number) => {
+    setArticles((prev) => prev.map((a) => (a.id === id ? { ...a, views } : a)));
   };
 
   const filteredArticles = articles.filter((a) => {
@@ -263,9 +267,9 @@ export default function HomePage() {
 
           {/* Sidebar */}
           <aside className="space-y-6 lg:col-span-4">
-            <PollWidget poll={MOCK_POLL} />
+            <PollWidget />
 
-            <NewsletterWidget demoMode />
+            <NewsletterWidget />
 
             {/* Most read */}
             <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
@@ -344,6 +348,7 @@ export default function HomePage() {
         article={selectedArticle}
         onClose={() => setSelectedArticle(null)}
         onLike={handleLike}
+        onViewed={handleViewed}
       />
       <SubmitTipModal isOpen={isTipModalOpen} onClose={() => setIsTipModalOpen(false)} />
       <Footer onOpenTipModal={() => setIsTipModalOpen(true)} />

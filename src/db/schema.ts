@@ -18,6 +18,7 @@ export const articles = pgTable("articles", {
   publishedAt: text("published_at").notNull(),
   publishedAtTs: timestamp("published_at_ts", { withTimezone: true }).notNull().defaultNow(),
   image: text("image").notNull(),
+  imageCredit: text("image_credit"),
   slug: text("slug").notNull().unique(),
   readTime: integer("read_time").notNull(),
   featured: boolean("featured").notNull().default(false),
@@ -135,6 +136,14 @@ export const pollVotes = pgTable("poll_votes", {
   optionSelected: text("option_selected").notNull(),
   voterIpHash: text("voter_ip_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Backs the persistent (DB-wide, not per-server-instance) rate limit on the
+// newsroom login endpoint. See src/lib/loginThrottle.ts.
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(1),
+  resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
 });
 
 export type Article = typeof articles.$inferSelect;

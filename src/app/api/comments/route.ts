@@ -5,7 +5,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { isAuthenticated } from "@/lib/guard";
 import { badRequest, serverError, tooManyRequests, unauthorized } from "@/lib/http";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
-import { commentSchema, firstIssue } from "@/lib/validation";
+import { commentSchema, commentStatusSchema, firstIssue } from "@/lib/validation";
 import { toCommentView } from "@/lib/view";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
         .where(and(...conditions))
         .orderBy(desc(comments.createdAt));
 
-      return NextResponse.json(list.map(toCommentView));
+      return NextResponse.json(list.map((row) => toCommentView(row, authed)));
     }
 
     // Full comment feed (moderation view) is newsroom-only.
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
       .orderBy(desc(comments.createdAt))
       .limit(100);
 
-    return NextResponse.json(all.map(toCommentView));
+    return NextResponse.json(all.map((row) => toCommentView(row, true)));
   } catch (error: unknown) {
     return serverError("GET /api/comments", error);
   }
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       .from(articles)
       .where(eq(articles.id, articleId))
       .limit(1);
-    if (!article) {
+    if (!article || article.status !== "published") {
       return badRequest("Article not found");
     }
 
@@ -102,6 +102,40 @@ export async function POST(request: Request) {
     return NextResponse.json(toCommentView(comment), { status: 201 });
   } catch (error: unknown) {
     return serverError("POST /api/comments", error);
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    if (!(await isAuthenticated())) {
+      return unauthorized();
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    if (!id || !UUID_PATTERN.test(id)) {
+      return badRequest("Comment id is required");
+    }
+
+    const body = await request.json().catch(() => null);
+    const parsed = commentStatusSchema.safeParse(body);
+    if (!parsed.success) {
+      return badRequest(firstIssue(parsed.error));
+    }
+
+    const [updated] = await db
+      .update(comments)
+      .set({ status: parsed.data.status })
+      .where(eq(comments.id, id))
+      .returning();
+
+    if (!updated) {
+      return badRequest("Comment not found");
+    }
+
+    return NextResponse.json(toCommentView(updated, true));
+  } catch (error: unknown) {
+    return serverError("PATCH /api/comments", error);
   }
 }
 

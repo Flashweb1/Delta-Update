@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Mail, CheckCircle2, ArrowRight } from "lucide-react";
 import { NIGERIAN_STATES } from "@/lib/nigeria";
 
-export default function NewsletterWidget({ demoMode = false }: { demoMode?: boolean }) {
+export default function NewsletterWidget() {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
   const [region, setRegion] = useState("All Nigeria");
@@ -17,14 +17,6 @@ export default function NewsletterWidget({ demoMode = false }: { demoMode?: bool
 
     setStatus("loading");
     setMessage("");
-
-    if (demoMode) {
-      window.setTimeout(() => {
-        setStatus("success");
-        setMessage("You're subscribed to the Nigeria Local Brief.");
-      }, 600);
-      return;
-    }
 
     try {
       const res = await fetch("/api/subscribers", {

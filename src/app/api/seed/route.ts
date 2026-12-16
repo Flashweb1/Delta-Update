@@ -14,26 +14,16 @@ async function isAuthorized(request: Request): Promise<boolean> {
   return Boolean(provided) && timingSafeEqual(provided as string, expected);
 }
 
-async function runSeed(request: Request) {
-  if (!(await isAuthorized(request))) {
-    return unauthorized();
-  }
-  const result = await seedDatabase();
-  return NextResponse.json(result);
-}
-
+// POST only: a GET handler would let a browser (or a crawler, or link
+// prefetching) trigger seeding just by loading the URL.
 export async function POST(request: Request) {
   try {
-    return await runSeed(request);
+    if (!(await isAuthorized(request))) {
+      return unauthorized();
+    }
+    const result = await seedDatabase();
+    return NextResponse.json(result);
   } catch (error: unknown) {
     return serverError("POST /api/seed", error);
-  }
-}
-
-export async function GET(request: Request) {
-  try {
-    return await runSeed(request);
-  } catch (error: unknown) {
-    return serverError("GET /api/seed", error);
   }
 }

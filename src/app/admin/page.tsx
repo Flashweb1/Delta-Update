@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -11,11 +11,15 @@ import {
   Bell,
   Check,
   ChevronRight,
+  CircleCheck,
+  CircleX,
   Clock3,
+  Copy,
   Database,
   ExternalLink,
   FileText,
   Flame,
+  ImagePlus,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -26,14 +30,15 @@ import {
   Send,
   ShieldCheck,
   Trash2,
+  Upload,
   Users,
   X,
   type LucideIcon,
 } from "lucide-react";
-import type { Article, BreakingTicker, Category, Comment, NewsTip, Subscriber } from "@/lib/view";
+import type { Article, BreakingTicker, Category, Comment, Media, NewsTip, Subscriber } from "@/lib/view";
 import { NEWS_DESKS, NIGERIAN_STATES } from "@/lib/nigeria";
 
-type AdminTab = "overview" | "articles" | "breaking" | "tips" | "comments" | "subscribers" | "database";
+type AdminTab = "overview" | "articles" | "media" | "breaking" | "tips" | "comments" | "subscribers" | "database";
 
 type ArticleForm = {
   title: string;
@@ -44,6 +49,7 @@ type ArticleForm = {
   authorName: string;
   authorRole: string;
   imageUrl: string;
+  imageCredit: string;
   isBreaking: boolean;
   isFeatured: boolean;
   readTime: string;
@@ -68,6 +74,7 @@ const NAV_GROUPS: { label: string; items: { id: AdminTab; label: string; icon: L
     items: [
       { id: "overview", label: "Overview", icon: LayoutDashboard },
       { id: "articles", label: "Stories", icon: FileText },
+      { id: "media", label: "Media library", icon: ImagePlus },
     ],
   },
   {
@@ -99,7 +106,7 @@ const DEFAULT_CATEGORIES = Array.from(new Set([
 
 const IMAGE_PRESETS = [
   { label: "Asaba riverfront", url: "/images/delta-updates-hero.jpg" },
-  { label: "Newsroom", url: "/images/delta-newsroom.jpg" },
+  { label: "Brand banner", url: "/images/delta-updates-banner.png" },
   { label: "Energy", url: "https://images.pexels.com/photos/10396415/pexels-photo-10396415.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" },
   { label: "Infrastructure", url: "https://images.pexels.com/photos/38513265/pexels-photo-38513265.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" },
   { label: "Press conference", url: "https://images.pexels.com/photos/15920138/pexels-photo-15920138.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200" },
@@ -127,6 +134,7 @@ const EMPTY_FORM: ArticleForm = {
   authorName: "Delta Updates Desk",
   authorRole: "Correspondent",
   imageUrl: "/images/delta-updates-hero.jpg",
+  imageCredit: "",
   isBreaking: false,
   isFeatured: false,
   readTime: "3 min read",
@@ -149,6 +157,7 @@ function getTabTitle(tab: AdminTab) {
   return {
     overview: "Overview",
     articles: "Story manager",
+    media: "Media library",
     breaking: "Breaking news desk",
     tips: "Reader tips",
     comments: "Comment moderation",
@@ -166,6 +175,11 @@ export default function AdminPage() {
   const [comments, setComments] = useState<Comment[]>([]);
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [tips, setTips] = useState<NewsTip[]>([]);
+  const [mediaItems, setMediaItems] = useState<Media[]>([]);
+  const [mediaConfigured, setMediaConfigured] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [commentFilter, setCommentFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
+  const [dbOnline, setDbOnline] = useState<boolean | null>(null);
   const [stats, setStats] = useState<DashboardStats>(EMPTY_STATS);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -178,6 +192,7 @@ export default function AdminPage() {
   const [articleForm, setArticleForm] = useState<ArticleForm>(EMPTY_FORM);
   const [tickerText, setTickerText] = useState("");
   const [tickerPriority, setTickerPriority] = useState(1);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
   const showToast = (message: string) => {
@@ -185,12 +200,12 @@ export default function AdminPage() {
     window.setTimeout(() => setToastMessage(""), 3200);
   };
 
-  const loadAllData = async (quiet = false) => {
+  const loadAllData = useCallback(async (quiet = false) => {
     if (quiet) setIsRefreshing(true);
     else setIsLoading(true);
 
     try {
-      const [articleResponse, categoryResponse, tickerResponse, commentResponse, subscriberResponse, tipResponse, statsResponse] = await Promise.all([
+      const [articleResponse, categoryResponse, tickerResponse, commentResponse, subscriberResponse, tipResponse, statsResponse, mediaResponse, healthResponse] = await Promise.all([
         fetch("/api/articles?limit=100&includeDrafts=true"),
         fetch("/api/categories"),
         fetch("/api/breaking"),
@@ -198,6 +213,8 @@ export default function AdminPage() {
         fetch("/api/subscribers"),
         fetch("/api/tips"),
         fetch("/api/stats"),
+        fetch("/api/media"),
+        fetch("/api/health/database"),
       ]);
 
       if (articleResponse.ok) setArticles(await articleResponse.json());
@@ -207,6 +224,12 @@ export default function AdminPage() {
       if (subscriberResponse.ok) setSubscribers(await subscriberResponse.json());
       if (tipResponse.ok) setTips(await tipResponse.json());
       if (statsResponse.ok) setStats(await statsResponse.json());
+      if (mediaResponse.ok) {
+        const mediaResult = await mediaResponse.json();
+        setMediaItems(Array.isArray(mediaResult?.items) ? mediaResult.items : []);
+        setMediaConfigured(Boolean(mediaResult?.configured));
+      }
+      setDbOnline(healthResponse.ok);
     } catch (error) {
       console.error("Dashboard data could not be loaded", error);
       showToast("Could not load newsroom data. Please try again.");
@@ -214,18 +237,19 @@ export default function AdminPage() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void (async () => {
       await Promise.resolve();
       await loadAllData();
     })();
-  }, []);
+  }, [loadAllData]);
 
   const openCreateModal = () => {
     setEditingArticle(null);
     setArticleForm({ ...EMPTY_FORM });
+    setLibraryOpen(false);
     setArticleModalOpen(true);
   };
 
@@ -240,11 +264,13 @@ export default function AdminPage() {
       authorName: article.authorName,
       authorRole: article.authorRole,
       imageUrl: article.imageUrl,
+      imageCredit: article.imageCredit ?? "",
       isBreaking: article.isBreaking,
       isFeatured: article.isFeatured,
       readTime: article.readTime,
       status: article.status,
     });
+    setLibraryOpen(false);
     setArticleModalOpen(true);
   };
 
@@ -353,6 +379,54 @@ export default function AdminPage() {
     }
   };
 
+  const handleCommentStatus = async (id: string, status: "approved" | "rejected" | "pending") => {
+    try {
+      const response = await fetch(`/api/comments?id=${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (!response.ok) throw new Error("Update failed");
+      showToast(status === "approved" ? "Comment approved." : status === "rejected" ? "Comment rejected." : "Comment set back to pending.");
+      await loadAllData(true);
+    } catch {
+      showToast("Unable to update the comment.");
+    }
+  };
+
+  const handleUploadImage = async (file: File) => {
+    setIsUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/media", { method: "POST", body });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        showToast(result?.error || "Unable to upload this image.");
+        return;
+      }
+      setMediaItems((current) => [result as Media, ...current]);
+      setArticleForm((current) => ({ ...current, imageUrl: (result as Media).url }));
+      showToast("Image uploaded and added to this story.");
+    } catch {
+      showToast("Unable to upload this image. Check your connection.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleDeleteMedia = async (item: Media) => {
+    if (!window.confirm(`Delete "${item.name}" from the media library? Images already used in published stories may stop displaying.`)) return;
+    try {
+      const response = await fetch(`/api/media?id=${item.id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Delete failed");
+      setMediaItems((current) => current.filter((entry) => entry.id !== item.id));
+      showToast("Image removed from the library.");
+    } catch {
+      showToast("Unable to remove this image.");
+    }
+  };
+
   const handleDraftFromTip = (tip: NewsTip) => {
     setEditingArticle(null);
     setArticleForm({
@@ -393,6 +467,10 @@ export default function AdminPage() {
   }), [articles, categoryFilter, searchFilter, statusFilter]);
 
   const totalEngagement = stats.totalLikes + stats.totalShares;
+  const publishedCount = articles.filter((article) => article.status === "published").length;
+  const draftCount = articles.filter((article) => article.status === "draft").length;
+  const pendingComments = comments.filter((comment) => comment.status === "pending").length;
+  const filteredComments = commentFilter === "all" ? comments : comments.filter((comment) => comment.status === commentFilter);
   const currentTitle = getTabTitle(activeTab);
   const categoryCounts = categories.map((category) => ({
     name: category.name,
@@ -456,7 +534,7 @@ export default function AdminPage() {
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
-                  const badgeCount = item.id === "tips" ? tips.length : item.id === "comments" ? comments.length : item.id === "breaking" ? tickers.length : 0;
+                  const badgeCount = item.id === "tips" ? tips.length : item.id === "comments" ? pendingComments : item.id === "breaking" ? tickers.length : 0;
                   return (
                     <button
                       key={item.id}
@@ -483,12 +561,14 @@ export default function AdminPage() {
         </nav>
 
         <div className="border-t border-slate-100 p-4">
-          <div className="mb-3 flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2.5">
+          <div className={`mb-3 flex items-center gap-2 rounded-lg px-3 py-2.5 ${dbOnline === false ? "bg-red-50" : dbOnline === true ? "bg-emerald-50" : "bg-slate-100"}`}>
             <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />
-              <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
+              {dbOnline === true && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-50" />}
+              <span className={`relative h-2 w-2 rounded-full ${dbOnline === false ? "bg-red-500" : dbOnline === true ? "bg-emerald-500" : "bg-slate-400"}`} />
             </span>
-            <span className="text-[10px] font-semibold text-emerald-800">Database connection active</span>
+            <span className={`text-[10px] font-semibold ${dbOnline === false ? "text-red-800" : dbOnline === true ? "text-emerald-800" : "text-slate-600"}`}>
+              {dbOnline === false ? "Database unavailable" : dbOnline === true ? "Database connection active" : "Checking database…"}
+            </span>
           </div>
           <Link href="/" className="flex items-center justify-between rounded-lg px-3 py-2 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-[#102b49]">
             <span>View public website</span>
@@ -582,7 +662,7 @@ export default function AdminPage() {
                 <div className="space-y-6">
                   <section aria-label="Newsroom metrics" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                     {[
-                      { label: "Published stories", value: formatNumber(stats.totalArticles || articles.length), note: `${articles.filter((article) => article.status === "draft").length} drafts in the desk`, icon: FileText, color: "text-blue-700", bg: "bg-blue-50" },
+                      { label: "Published stories", value: formatNumber(publishedCount), note: `${draftCount} draft${draftCount === 1 ? "" : "s"} in the desk`, icon: FileText, color: "text-blue-700", bg: "bg-blue-50" },
                       { label: "Total readership", value: formatNumber(stats.totalViews), note: "Article page views", icon: BarChart3, color: "text-emerald-700", bg: "bg-emerald-50" },
                       { label: "Reader engagement", value: formatNumber(totalEngagement), note: `${formatNumber(stats.totalLikes)} likes · ${formatNumber(stats.totalShares)} shares`, icon: Activity, color: "text-violet-700", bg: "bg-violet-50" },
                       { label: "Newsletter audience", value: formatNumber(stats.totalSubscribers || subscribers.length), note: "Morning Dispatch subscribers", icon: Users, color: "text-amber-700", bg: "bg-amber-50" },
@@ -738,6 +818,43 @@ export default function AdminPage() {
                 </section>
               )}
 
+              {activeTab === "media" && (
+                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                    <div><h3 className="text-sm font-bold text-[#102b49]">Media library <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">{mediaItems.length}</span></h3><p className="mt-1 text-[10px] text-slate-500">Upload story images once, then reuse them anywhere in the newsroom.</p></div>
+                    <label className={`inline-flex h-9 items-center gap-2 rounded-lg px-3 text-xs font-bold text-white transition ${isUploading || !mediaConfigured ? "cursor-not-allowed bg-slate-300" : "cursor-pointer bg-[#ba202c] hover:bg-[#a51925]"}`}>
+                      <Upload className="h-3.5 w-3.5" />
+                      {isUploading ? "Uploading…" : "Upload image"}
+                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="hidden" disabled={isUploading || !mediaConfigured} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void handleUploadImage(file); }} />
+                    </label>
+                  </div>
+                  {!mediaConfigured && (
+                    <div className="border-b border-amber-100 bg-amber-50 px-5 py-4 text-[11px] leading-5 text-amber-900">
+                      <p className="font-bold">Image storage needs to be switched on.</p>
+                      <p className="mt-1">Create a <strong>public</strong> Storage bucket in Supabase named <code className="rounded bg-white/70 px-1.5 py-0.5 text-[10px]">media</code>, then add <code className="rounded bg-white/70 px-1.5 py-0.5 text-[10px]">SUPABASE_URL</code> and <code className="rounded bg-white/70 px-1.5 py-0.5 text-[10px]">SUPABASE_SERVICE_ROLE_KEY</code> to your environment. Uploads and the library below will switch on automatically.</p>
+                    </div>
+                  )}
+                  {mediaItems.length === 0 ? <EmptyState title="No images yet" message={mediaConfigured ? "Upload your first image to start building the newsroom media library." : "Once image storage is configured, uploaded images will be listed here."} /> : (
+                    <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                      {mediaItems.map((item) => (
+                        <figure key={item.id} className="group overflow-hidden rounded-lg border border-slate-200 bg-white">
+                          <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                            <Image src={item.url} alt={item.name} fill sizes="(max-width: 640px) 50vw, 240px" className="object-cover" unoptimized />
+                          </div>
+                          <figcaption className="p-2.5">
+                            <p className="truncate text-[10px] font-semibold text-slate-700" title={item.name}>{item.name}</p>
+                            <div className="mt-2 flex items-center gap-1">
+                              <button type="button" onClick={() => { void navigator.clipboard?.writeText(item.url); showToast("Image URL copied."); }} className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-slate-200 py-1.5 text-[9px] font-bold text-slate-600 transition hover:bg-slate-50"><Copy className="h-3 w-3" /> Copy URL</button>
+                              <button type="button" onClick={() => void handleDeleteMedia(item)} aria-label={`Delete ${item.name}`} className="rounded-md border border-slate-200 p-1.5 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-3 w-3" /></button>
+                            </div>
+                          </figcaption>
+                        </figure>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
               {activeTab === "breaking" && (
                 <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)]">
                   <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6">
@@ -772,15 +889,26 @@ export default function AdminPage() {
 
               {activeTab === "comments" && (
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-                  <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4"><div><h3 className="text-sm font-bold text-[#102b49]">Reader discussion</h3><p className="mt-1 text-[10px] text-slate-500">Review reader responses published beneath stories.</p></div><span className="text-[10px] font-semibold text-slate-500">{comments.length} comments</span></div>
-                  {comments.length === 0 ? <EmptyState title="No comments yet" message="Reader discussion will appear here when readers join the conversation." /> : <div className="divide-y divide-slate-100">{comments.map((comment) => <article key={comment.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-800">{comment.authorName.slice(0, 1).toUpperCase()}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-xs font-bold text-slate-800">{comment.authorName}</span><span className="text-[10px] text-slate-400">{comment.authorLocation}</span><span className="text-[10px] text-slate-300">·</span><time className="text-[10px] text-slate-400">{formatDate(comment.createdAt)}</time></div><p className="mt-2 text-xs leading-5 text-slate-600">{comment.content}</p></div><button type="button" onClick={() => void handleDeleteComment(comment.id)} className="self-end rounded-md border border-slate-200 px-2.5 py-1.5 text-[10px] font-semibold text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-700 sm:self-start">Remove</button></article>)}</div>}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"><div><h3 className="text-sm font-bold text-[#102b49]">Reader discussion</h3><p className="mt-1 text-[10px] text-slate-500">Approve, reject, or remove reader responses. Only approved comments appear on the site.</p></div><span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-800">{pendingComments} awaiting review</span></div>
+                  <div className="flex flex-wrap gap-1.5 border-b border-slate-100 bg-slate-50/60 px-5 py-3">
+                    {(["all", "pending", "approved", "rejected"] as const).map((filter) => (
+                      <button key={filter} type="button" onClick={() => setCommentFilter(filter)} className={`rounded-md px-2.5 py-1.5 text-[10px] font-bold capitalize transition ${commentFilter === filter ? "bg-[#102b49] text-white" : "text-slate-500 hover:bg-slate-100"}`}>
+                        {filter === "all" ? `All (${comments.length})` : `${filter} (${comments.filter((comment) => comment.status === filter).length})`}
+                      </button>
+                    ))}
+                  </div>
+                  {filteredComments.length === 0 ? <EmptyState title={comments.length === 0 ? "No comments yet" : "Nothing in this filter"} message={comments.length === 0 ? "Reader discussion will appear here when readers join the conversation." : "Try a different status filter."} /> : <div className="divide-y divide-slate-100">{filteredComments.map((comment) => <article key={comment.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-800">{comment.authorName.slice(0, 1).toUpperCase()}</span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="text-xs font-bold text-slate-800">{comment.authorName}</span><span className="text-[10px] text-slate-400">{comment.authorLocation}</span><span className="text-[10px] text-slate-300">·</span><time className="text-[10px] text-slate-400">{formatDate(comment.createdAt)}</time><CommentStatusPill status={comment.status} /></div><p className="mt-2 text-xs leading-5 text-slate-600">{comment.content}</p></div><div className="flex shrink-0 items-center gap-1.5 self-end sm:self-start">
+                    {comment.status !== "approved" && <button type="button" onClick={() => void handleCommentStatus(comment.id, "approved")} className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-700 transition hover:bg-emerald-100"><CircleCheck className="h-3 w-3" /> Approve</button>}
+                    {comment.status !== "rejected" && <button type="button" onClick={() => void handleCommentStatus(comment.id, "rejected")} className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[10px] font-bold text-amber-700 transition hover:bg-amber-100"><CircleX className="h-3 w-3" /> Reject</button>}
+                    <button type="button" onClick={() => void handleDeleteComment(comment.id)} aria-label="Delete comment" className="rounded-md border border-slate-200 p-1.5 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-3.5 w-3.5" /></button>
+                  </div></article>)}</div>}
                 </section>
               )}
 
               {activeTab === "subscribers" && (
                 <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"><div><h3 className="text-sm font-bold text-[#102b49]">Morning Dispatch subscribers</h3><p className="mt-1 text-[10px] text-slate-500">Manage your reader newsletter audience.</p></div><button type="button" onClick={handleExportSubscribers} disabled={!subscribers.length} className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40"><ArrowDownToLine className="h-3.5 w-3.5" /> Export CSV</button></div>
-                  {subscribers.length === 0 ? <EmptyState title="No subscribers yet" message="New newsletter signups will appear here." /> : <div className="overflow-x-auto"><table className="w-full min-w-[600px] text-left text-xs"><thead className="bg-slate-50 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500"><tr><th className="px-5 py-3">Reader</th><th className="px-3 py-3">Email address</th><th className="px-3 py-3">Coverage area</th><th className="px-5 py-3 text-right">Subscribed</th></tr></thead><tbody className="divide-y divide-slate-100">{subscribers.map((subscriber) => <tr key={subscriber.id} className="hover:bg-slate-50/70"><td className="px-5 py-3.5 font-semibold text-slate-700">{subscriber.fullName || "Reader"}</td><td className="px-3 py-3.5 text-slate-600">{subscriber.email}</td><td className="px-3 py-3.5 text-slate-500">{subscriber.lga || "All Nigeria"}</td><td className="px-5 py-3.5 text-right text-slate-500">{formatDate(subscriber.createdAt)}</td></tr>)}</tbody></table></div>}
+                  {subscribers.length === 0 ? <EmptyState title="No subscribers yet" message="New newsletter signups will appear here." /> : <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-left text-xs"><thead className="bg-slate-50 text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500"><tr><th className="px-5 py-3">Email address</th><th className="px-3 py-3">Status</th><th className="px-5 py-3 text-right">Subscribed</th></tr></thead><tbody className="divide-y divide-slate-100">{subscribers.map((subscriber) => <tr key={subscriber.id} className="hover:bg-slate-50/70"><td className="px-5 py-3.5 font-semibold text-slate-700">{subscriber.email}</td><td className="px-3 py-3.5"><span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-bold capitalize ${subscriber.status === "active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}><span className={`h-1.5 w-1.5 rounded-full ${subscriber.status === "active" ? "bg-emerald-500" : "bg-slate-400"}`} />{subscriber.status || "active"}</span></td><td className="px-5 py-3.5 text-right text-slate-500">{formatDate(subscriber.createdAt)}</td></tr>)}</tbody></table></div>}
                 </section>
               )}
 
@@ -788,14 +916,14 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.8fr)]">
                   <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-6">
                     <div className="mb-5 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Database className="h-5 w-5" /></span><div><h3 className="text-sm font-bold text-[#102b49]">PostgreSQL connection</h3><p className="mt-1 text-[10px] text-slate-500">Supabase-compatible storage through Drizzle ORM</p></div></div>
-                    <div className="mb-5 flex items-center justify-between rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3"><div><p className="text-xs font-bold text-emerald-900">{stats.databaseStatus}</p><p className="mt-0.5 text-[10px] text-emerald-700">Connection checked through the newsroom API.</p></div><span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" /></div>
+                    <div className={`mb-5 flex items-center justify-between rounded-lg border px-4 py-3 ${dbOnline === false ? "border-red-100 bg-red-50" : "border-emerald-100 bg-emerald-50"}`}><div><p className={`text-xs font-bold ${dbOnline === false ? "text-red-900" : "text-emerald-900"}`}>{dbOnline === false ? "Database unreachable" : dbOnline === true ? "Database connected" : "Checking connection…"}</p><p className={`mt-0.5 text-[10px] ${dbOnline === false ? "text-red-700" : "text-emerald-700"}`}>{dbOnline === false ? "The newsroom API could not reach PostgreSQL. Check DATABASE_URL." : "Connection checked through the newsroom API."}</p></div><span className={`h-2.5 w-2.5 rounded-full ring-4 ${dbOnline === false ? "bg-red-500 ring-red-100" : dbOnline === true ? "bg-emerald-500 ring-emerald-100" : "bg-slate-400 ring-slate-100"}`} /></div>
                     <h4 className="mb-2 text-[11px] font-bold text-slate-700">Connect a Supabase project</h4>
                     <ol className="space-y-3 text-xs leading-5 text-slate-600">
                       <li className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-700">1</span><span>Create a project in Supabase, then copy its PostgreSQL connection URI from <strong>Project Settings → Database</strong>.</span></li>
                       <li className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-700">2</span><span>Set the URI as <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-blue-800">DATABASE_URL</code> in your deployment environment. Keep credentials server-side.</span></li>
-                      <li className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-700">3</span><span>Apply the schema using Drizzle Kit:</span></li>
+                      <li className="flex gap-2"><span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-700">3</span><span>Apply the newsroom schema with the project sync script:</span></li>
                     </ol>
-                    <pre className="mt-2 overflow-x-auto rounded-lg bg-[#10243a] p-3 text-[11px] leading-5 text-emerald-300">npx drizzle-kit push</pre>
+                    <pre className="mt-2 overflow-x-auto rounded-lg bg-[#10243a] p-3 text-[11px] leading-5 text-emerald-300">npm run db:sync</pre>
                     <p className="mt-3 text-[10px] leading-4 text-slate-500">For production, use separate credentials, enable database backups, and restrict administrator access before launch.</p>
                   </section>
                   <section className="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
@@ -803,6 +931,7 @@ export default function AdminPage() {
                     <div className="divide-y divide-slate-100">
                       {[
                         { name: "Articles", count: articles.length, icon: FileText },
+                        { name: "Media images", count: mediaItems.length, icon: ImagePlus },
                         { name: "Categories", count: categories.length, icon: LayoutDashboard },
                         { name: "Breaking alerts", count: tickers.length, icon: Flame },
                         { name: "Reader comments", count: comments.length, icon: MessageSquare },
@@ -837,7 +966,33 @@ export default function AdminPage() {
               <div className="grid gap-3 sm:grid-cols-3"><label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-700">Author</span><input value={articleForm.authorName} onChange={(event) => setArticleForm({ ...articleForm, authorName: event.target.value })} className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400" /></label><label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-700">Role / byline</span><input value={articleForm.authorRole} onChange={(event) => setArticleForm({ ...articleForm, authorRole: event.target.value })} className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400" /></label><label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-700">Read time</span><input value={articleForm.readTime} onChange={(event) => setArticleForm({ ...articleForm, readTime: event.target.value })} className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400" /></label></div>
               <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-700">Standfirst / summary <span className="text-red-600">*</span></span><textarea value={articleForm.summary} onChange={(event) => setArticleForm({ ...articleForm, summary: event.target.value })} required rows={2} placeholder="A concise introduction that gives readers the key context" className="w-full resize-y rounded-lg border border-slate-200 p-3 text-xs leading-5 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" /></label>
               <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-slate-700">Article body <span className="text-red-600">*</span></span><textarea value={articleForm.content} onChange={(event) => setArticleForm({ ...articleForm, content: event.target.value })} required rows={8} placeholder="Write the full story. Use a blank line between paragraphs." className="w-full resize-y rounded-lg border border-slate-200 p-3 text-xs leading-5 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" /></label>
-              <div><label className="mb-1.5 block text-[11px] font-semibold text-slate-700">Lead image URL</label><input value={articleForm.imageUrl} onChange={(event) => setArticleForm({ ...articleForm, imageUrl: event.target.value })} className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400" /><div className="mt-2 flex flex-wrap gap-1.5">{IMAGE_PRESETS.map((preset) => <button key={preset.label} type="button" onClick={() => setArticleForm({ ...articleForm, imageUrl: preset.url })} className={`rounded-md border px-2 py-1.5 text-[9px] font-semibold transition ${articleForm.imageUrl === preset.url ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}>{preset.label}</button>)}</div></div>
+              <div className="rounded-lg border border-slate-200 p-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {articleForm.imageUrl ? <Image src={articleForm.imageUrl} alt="" width={72} height={54} className="h-14 w-[72px] shrink-0 rounded-md border border-slate-200 bg-slate-100 object-cover" unoptimized /> : <span className="flex h-14 w-[72px] shrink-0 items-center justify-center rounded-md border border-dashed border-slate-300 text-slate-300"><ImagePlus className="h-5 w-5" /></span>}
+                    <div>
+                      <p className="text-[11px] font-semibold text-slate-700">Lead image</p>
+                      <p className="mt-0.5 text-[10px] text-slate-500">Upload a new image or paste a link.</p>
+                    </div>
+                  </div>
+                  <label className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[10px] font-bold text-white transition ${isUploading || !mediaConfigured ? "cursor-not-allowed bg-slate-300" : "cursor-pointer bg-[#214e78] hover:bg-[#1a3f61]"}`} title={mediaConfigured ? "Upload an image" : "Configure Supabase Storage to enable uploads"}>
+                    <Upload className="h-3 w-3" />
+                    {isUploading ? "Uploading…" : "Upload"}
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" className="hidden" disabled={isUploading || !mediaConfigured} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void handleUploadImage(file); }} />
+                  </label>
+                </div>
+                <input value={articleForm.imageUrl} onChange={(event) => setArticleForm({ ...articleForm, imageUrl: event.target.value })} placeholder="https://… or /images/…" className="mt-3 h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <input value={articleForm.imageCredit} onChange={(event) => setArticleForm({ ...articleForm, imageCredit: event.target.value })} placeholder={"Photo credit shown under the image (optional, e.g. “Photo: Jane Doe / Delta Updates”)"} className="mt-2 h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {IMAGE_PRESETS.map((preset) => <button key={preset.label} type="button" onClick={() => setArticleForm({ ...articleForm, imageUrl: preset.url })} className={`rounded-md border px-2 py-1.5 text-[9px] font-semibold transition ${articleForm.imageUrl === preset.url ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}>{preset.label}</button>)}
+                  <button type="button" onClick={() => setLibraryOpen((open) => !open)} className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1.5 text-[9px] font-bold text-slate-600 transition hover:bg-slate-50"><ImagePlus className="h-3 w-3" /> {libraryOpen ? "Hide library" : `Media library (${mediaItems.length})`}</button>
+                </div>
+                {libraryOpen && (
+                  mediaItems.length === 0
+                    ? <p className="mt-2 rounded-md bg-slate-50 px-3 py-3 text-center text-[10px] text-slate-500">No uploaded images yet. Use <strong>Upload</strong> above to add one.</p>
+                    : <div className="mt-2 grid max-h-44 grid-cols-4 gap-2 overflow-y-auto rounded-md bg-slate-50 p-2 sm:grid-cols-6">{mediaItems.map((item) => <button key={item.id} type="button" onClick={() => { setArticleForm({ ...articleForm, imageUrl: item.url }); showToast("Image selected for this story."); }} title={item.name} className={`relative aspect-[4/3] overflow-hidden rounded-md border-2 transition ${articleForm.imageUrl === item.url ? "border-[#ba202c]" : "border-transparent hover:border-slate-300"}`}><Image src={item.url} alt={item.name} fill sizes="120px" className="object-cover" unoptimized /></button>)}</div>
+                )}
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3"><div className="flex flex-wrap gap-x-5 gap-y-2"><label className="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700"><input type="checkbox" checked={articleForm.isBreaking} onChange={(event) => setArticleForm({ ...articleForm, isBreaking: event.target.checked })} className="h-3.5 w-3.5 rounded border-slate-300 accent-[#ba202c]" /> Breaking alert</label><label className="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700"><input type="checkbox" checked={articleForm.isFeatured} onChange={(event) => setArticleForm({ ...articleForm, isFeatured: event.target.checked })} className="h-3.5 w-3.5 rounded border-slate-300 accent-blue-800" /> Lead story</label></div><label className="inline-flex items-center gap-2 text-[11px] font-semibold text-slate-700">Status<select value={articleForm.status} onChange={(event) => setArticleForm({ ...articleForm, status: event.target.value })} className="h-8 rounded-md border border-slate-200 bg-white px-2 text-[10px]"><option value="published">Published</option><option value="draft">Draft</option></select></label></div>
               <div className="sticky bottom-0 flex justify-end gap-2 border-t border-slate-100 bg-white pt-4"><button type="button" onClick={() => setArticleModalOpen(false)} className="h-9 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</button><button type="submit" className="h-9 rounded-lg bg-[#ba202c] px-4 text-xs font-bold text-white transition hover:bg-[#a51925]">{editingArticle ? "Save changes" : articleForm.status === "draft" ? "Save draft" : "Publish story"}</button></div>
             </form>
@@ -851,6 +1006,21 @@ export default function AdminPage() {
 function StatusPill({ status }: { status: string }) {
   const isPublished = status.toLowerCase() === "published";
   return <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-bold capitalize ${isPublished ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}><span className={`h-1.5 w-1.5 rounded-full ${isPublished ? "bg-emerald-500" : "bg-amber-500"}`} />{status}</span>;
+}
+
+function CommentStatusPill({ status }: { status: string }) {
+  const styles: Record<string, string> = {
+    approved: "bg-emerald-50 text-emerald-700",
+    pending: "bg-amber-50 text-amber-800",
+    rejected: "bg-red-50 text-red-700",
+  };
+  const dots: Record<string, string> = {
+    approved: "bg-emerald-500",
+    pending: "bg-amber-500",
+    rejected: "bg-red-500",
+  };
+  const key = status?.toLowerCase() || "pending";
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-bold capitalize ${styles[key] ?? "bg-slate-100 text-slate-500"}`}><span className={`h-1.5 w-1.5 rounded-full ${dots[key] ?? "bg-slate-400"}`} />{key}</span>;
 }
 
 function QueueRow({ label, count, icon: Icon, onClick }: { label: string; count: number; icon: LucideIcon; onClick: () => void }) {

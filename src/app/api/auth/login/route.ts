@@ -6,7 +6,8 @@ import {
   getAuthSecret,
   verifyPassword,
 } from "@/lib/auth";
-import { clientKey, rateLimit } from "@/lib/rateLimit";
+import { clientKey } from "@/lib/rateLimit";
+import { loginRateLimit } from "@/lib/loginThrottle";
 import { loginSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const limit = rateLimit(clientKey(request, "login"), 8, 10 * 60 * 1000);
+  const limit = await loginRateLimit(clientKey(request, "login"), 8, 10 * 60 * 1000);
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Too many sign-in attempts. Please wait a few minutes." },

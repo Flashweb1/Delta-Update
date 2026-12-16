@@ -2,20 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { Vote, CheckCircle2, BarChart2 } from "lucide-react";
-import type { PollSnapshot } from "@/lib/mockNews";
+import type { PollSnapshot } from "@/lib/view";
 
-interface PollWidgetProps {
-  poll?: PollSnapshot;
-}
-
-export default function PollWidget({ poll: pollOverride }: PollWidgetProps) {
-  const [poll, setPoll] = useState<PollSnapshot | null>(pollOverride ?? null);
+export default function PollWidget() {
+  const [poll, setPoll] = useState<PollSnapshot | null>(null);
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [hasVoted, setHasVoted] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   useEffect(() => {
-    if (pollOverride) return;
     let active = true;
 
     (async () => {
@@ -32,20 +27,10 @@ export default function PollWidget({ poll: pollOverride }: PollWidgetProps) {
     return () => {
       active = false;
     };
-  }, [pollOverride]);
+  }, []);
 
   const handleVote = async () => {
     if (!selectedOption || !poll) return;
-
-    if (pollOverride) {
-      setPoll({
-        ...poll,
-        results: { ...poll.results, [selectedOption]: (poll.results[selectedOption] || 0) + 1 },
-        totalVotes: poll.totalVotes + 1,
-      });
-      setHasVoted(true);
-      return;
-    }
 
     setIsSubmitting(true);
     try {

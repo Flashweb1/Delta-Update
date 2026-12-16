@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { articles } from "@/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { isAuthenticated } from "@/lib/guard";
 import { badRequest, serverError, unauthorized } from "@/lib/http";
 import { articleUpdateSchema, firstIssue } from "@/lib/validation";
 import { articleUpdateRow, toArticleView, type ArticleInput } from "@/lib/view";
+import { UUID_PATTERN, bumpViews, findReaderArticle } from "@/lib/articles";
 
 export const dynamic = "force-dynamic";
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function notFound() {
   return NextResponse.json({ error: "Article not found" }, { status: 404 });
@@ -21,22 +20,12 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const condition = UUID_PATTERN.test(id) ? eq(articles.id, id) : eq(articles.slug, id);
-
-    const [article] = await db.select().from(articles).where(condition).limit(1);
+    const article = await findReaderArticle(id, await isAuthenticated());
     if (!article) return notFound();
 
-    // Drafts are visible to the newsroom only.
-    if (article.status !== "published" && !(await isAuthenticated())) {
-      return notFound();
-    }
+    const views = (await bumpViews(article.id)) ?? article.views + 1;
 
-    await db
-      .update(articles)
-      .set({ views: sql`${articles.views} + 1`, updatedAt: new Date() })
-      .where(eq(articles.id, article.id));
-
-    return NextResponse.json(toArticleView({ ...article, views: article.views + 1 }));
+    return NextResponse.json(toArticleView({ ...article, views }));
   } catch (error: unknown) {
     return serverError("GET /api/articles/[id]", error);
   }

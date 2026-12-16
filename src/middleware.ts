@@ -2,7 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, isSessionValid } from "@/lib/auth";
 
 // Endpoints that always require a session, whatever the method.
-const ALWAYS_PROTECTED = ["/api/stats", "/api/seed"];
+// /api/seed is deliberately not here: it has its own auth check (a
+// newsroom session OR the x-seed-token header), which this would otherwise
+// short-circuit, making the token path unreachable.
+const ALWAYS_PROTECTED = ["/api/stats", "/api/media"];
 
 // Collection reads are newsroom-only; readers may still POST (signup / tip line).
 const READ_PROTECTED = ["/api/subscribers", "/api/tips"];

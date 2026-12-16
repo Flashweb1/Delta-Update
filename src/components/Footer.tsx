@@ -76,6 +76,14 @@ export default function Footer({ onOpenTipModal }: { onOpenTipModal: () => void 
           </div>
         </div>
 
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-slate-800 pb-5 pt-5 text-[10px] font-semibold text-slate-400">
+          <Link href="/about" className="transition hover:text-white">About</Link>
+          <Link href="/contact" className="transition hover:text-white">Contact</Link>
+          <Link href="/corrections" className="transition hover:text-white">Corrections policy</Link>
+          <Link href="/privacy" className="transition hover:text-white">Privacy policy</Link>
+          <Link href="/terms" className="transition hover:text-white">Terms of use</Link>
+        </div>
+
         <div className="flex flex-col items-center justify-between gap-3 pt-5 text-[10px] text-slate-500 sm:flex-row">
           <p>© {currentYear} Delta Updates Media Network. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">

@@ -2,6 +2,7 @@ import type {
   Article as ArticleRow,
   Category as CategoryRow,
   Comment as CommentRow,
+  Media as MediaRow,
   NewsTip as NewsTipRow,
   NewsletterSubscriber as SubscriberRow,
   NewArticle,
@@ -22,6 +23,7 @@ export type Article = {
   authorName: string;
   authorRole: string;
   imageUrl: string;
+  imageCredit: string | null;
   isBreaking: boolean;
   isFeatured: boolean;
   views: number;
@@ -59,7 +61,9 @@ export type Comment = {
   articleId: string | null;
   articleTitle: string;
   authorName: string;
-  authorEmail: string;
+  // Omitted (undefined) on the public feed; only the authenticated
+  // moderation view includes it. See toCommentView.
+  authorEmail?: string;
   authorLocation: string | null;
   content: string;
   status: string;
@@ -86,6 +90,20 @@ export type Subscriber = {
   createdAt: string;
 };
 
+export type Media = {
+  id: string;
+  url: string;
+  name: string;
+  createdAt: string;
+};
+
+export type PollSnapshot = {
+  question: string;
+  options: string[];
+  results: Record<string, number>;
+  totalVotes: number;
+};
+
 export type ArticleInput = {
   title: string;
   summary: string;
@@ -95,6 +113,7 @@ export type ArticleInput = {
   authorName?: string;
   authorRole?: string;
   imageUrl?: string;
+  imageCredit?: string | null;
   isBreaking?: boolean;
   isFeatured?: boolean;
   readTime?: string;
@@ -165,6 +184,7 @@ export function toArticleView(row: ArticleRow): Article {
     authorName: row.author,
     authorRole: row.authorRole,
     imageUrl: row.image,
+    imageCredit: row.imageCredit,
     isBreaking: row.tags.some((tag) => tag.toLowerCase() === BREAKING_TAG.toLowerCase()),
     isFeatured: row.featured,
     views: row.views,
@@ -196,6 +216,7 @@ export function articleInsertRow(input: ArticleInput, slug: string): NewArticle 
     publishedAt: displayDate(now),
     publishedAtTs: now,
     image: input.imageUrl?.trim() || DEFAULT_IMAGE,
+    imageCredit: input.imageCredit?.trim() || null,
     readTime: parseReadTime(input.readTime),
     featured: Boolean(input.isFeatured),
     status: toArticleStatus(input.status),
@@ -215,6 +236,7 @@ export function articleUpdateRow(input: ArticleInput, baseTags: string[] = []): 
   if (input.authorName !== undefined) row.author = input.authorName.trim() || "Delta Updates Newsroom";
   if (input.authorRole !== undefined) row.authorRole = input.authorRole.trim() || "Staff Reporter";
   if (input.imageUrl !== undefined) row.image = input.imageUrl.trim() || DEFAULT_IMAGE;
+  if (input.imageCredit !== undefined) row.imageCredit = input.imageCredit?.trim() || null;
   if (input.isFeatured !== undefined) row.featured = input.isFeatured;
   if (input.status !== undefined) row.status = toArticleStatus(input.status);
   if (input.readTime !== undefined) row.readTime = parseReadTime(input.readTime);
@@ -228,13 +250,17 @@ export function articleUpdateRow(input: ArticleInput, baseTags: string[] = []): 
   return row;
 }
 
-export function toCommentView(row: CommentRow): Comment {
+// includeEmail must stay false for any response a reader can see: the
+// comment form promises the email is "not published". Only the
+// authenticated moderation view (GET all / PATCH / DELETE in
+// src/app/api/comments/route.ts) passes true.
+export function toCommentView(row: CommentRow, includeEmail = false): Comment {
   return {
     id: row.id,
     articleId: row.articleId,
     articleTitle: row.articleTitle,
     authorName: row.author,
-    authorEmail: row.authorEmail,
+    ...(includeEmail ? { authorEmail: row.authorEmail } : {}),
     authorLocation: row.authorLocation,
     content: row.body,
     status: row.status,
@@ -261,6 +287,15 @@ export function toSubscriberView(row: SubscriberRow): Subscriber {
     email: row.email,
     status: row.active ? "active" : "unsubscribed",
     createdAt: (row.subscribedAt instanceof Date ? row.subscribedAt : new Date()).toISOString(),
+  };
+}
+
+export function toMediaView(row: MediaRow): Media {
+  return {
+    id: row.id,
+    url: row.url,
+    name: row.name,
+    createdAt: (row.createdAt instanceof Date ? row.createdAt : new Date()).toISOString(),
   };
 }
 
