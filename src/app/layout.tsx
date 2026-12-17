@@ -26,6 +26,11 @@ export const metadata: Metadata = {
   },
   description: siteDescription,
   applicationName: "Delta Updates",
+  appleWebApp: {
+    capable: true,
+    title: "Delta Updates",
+    statusBarStyle: "default",
+  },
   keywords: [
     "Delta Updates",
     "Nigeria local news",
