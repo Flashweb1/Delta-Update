@@ -1,0 +1,29 @@
+name: Keep Supabase awake
+
+# Supabase's free plan pauses a project after 7 days without database
+# activity. The health endpoint runs `select 1` against the database, so
+# calling it twice a week keeps the project active.
+on:
+  schedule:
+    - cron: "0 6 * * 1,4" # Mondays and Thursdays, 06:00 UTC (07:00 WAT)
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HEALTH_URL: https://delta-update-ashy.vercel.app/api/health/database
+    steps:
+      - name: Query the database through the live site
+        run: |
+          for attempt in 1 2 3; do
+            body=$(curl -sS --max-time 60 "$HEALTH_URL" || true)
+            echo "Attempt $attempt: $body"
+            if echo "$body" | grep -q '"ok":true'; then
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Database health check failed after 3 attempts"
+          exit 1
