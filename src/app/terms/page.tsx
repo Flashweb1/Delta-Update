@@ -10,7 +10,7 @@ export default function TermsPage() {
   return (
     <LegalLayout title="Terms of Use" subtitle="Last updated 16 December 2026.">
       <p>
-        By using deltaupdates.ng, you agree to these terms. If you don&rsquo;t agree, please don&rsquo;t
+        By using deltaupdate.com.ng, you agree to these terms. If you don&rsquo;t agree, please don&rsquo;t
         use the site.
       </p>
 

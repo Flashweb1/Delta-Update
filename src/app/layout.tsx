@@ -19,7 +19,7 @@ const siteDescription =
   "Community-first news from Nigeria: politics, business, cities, culture, security, sports and local reporting across all 36 states and the FCT, rooted in Delta State.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://deltaupdates.ng"),
+  metadataBase: new URL("https://deltaupdate.com.ng"),
   title: {
     default: "Delta Updates | Independent Local News from Across Nigeria",
     template: "%s | Delta Updates",

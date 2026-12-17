@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/admin", "/login", "/api/"],
     },
-    sitemap: "https://deltaupdates.ng/sitemap.xml",
+    sitemap: "https://deltaupdate.com.ng/sitemap.xml",
   };
 }

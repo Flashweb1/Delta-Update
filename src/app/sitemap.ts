@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { articles } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 
-const SITE_URL = "https://deltaupdates.ng";
+const SITE_URL = "https://deltaupdate.com.ng";
 
 const STATIC_PAGES = ["", "/about", "/contact", "/corrections", "/privacy", "/terms"];
 
