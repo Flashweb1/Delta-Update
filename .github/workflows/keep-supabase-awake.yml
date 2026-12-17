@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      HEALTH_URL: https://delta-update-ashy.vercel.app/api/health/database
+      HEALTH_URL: https://delta-update-ten.vercel.app/api/health/database
     steps:
       - name: Query the database through the live site
         run: |
