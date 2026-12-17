@@ -13,7 +13,7 @@ export default function SiteFooter() {
         <div className="flex flex-col gap-6 border-b border-slate-800 pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-2">
             <p className="font-serif text-lg font-bold text-white">
-              Delta <span className="font-sans uppercase text-red-400">Updates</span>
+              Delta <span className="font-sans uppercase text-red-400">Update</span>
             </p>
             <p className="flex items-center gap-2 text-xs text-slate-400">
               <MapPin className="h-3.5 w-3.5 shrink-0 text-red-400" /> Founding editorial desk · Delta State, Nigeria
@@ -34,7 +34,7 @@ export default function SiteFooter() {
         </div>
 
         <p className="pt-5 text-center text-[10px] text-slate-500">
-          © {currentYear} Delta Updates Media Network. All rights reserved.
+          © {currentYear} Delta Update Media Network. All rights reserved.
         </p>
       </div>
     </footer>

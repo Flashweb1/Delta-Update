@@ -21,18 +21,18 @@ const siteDescription =
 export const metadata: Metadata = {
   metadataBase: new URL("https://deltaupdate.com.ng"),
   title: {
-    default: "Delta Updates | Independent Local News from Across Nigeria",
-    template: "%s | Delta Updates",
+    default: "Delta Update | Independent Local News from Across Nigeria",
+    template: "%s | Delta Update",
   },
   description: siteDescription,
-  applicationName: "Delta Updates",
+  applicationName: "Delta Update",
   appleWebApp: {
     capable: true,
-    title: "Delta Updates",
+    title: "Delta Update",
     statusBarStyle: "default",
   },
   keywords: [
-    "Delta Updates",
+    "Delta Update",
     "Nigeria local news",
     "Nigeria news",
     "Nigerian states news",
@@ -44,17 +44,17 @@ export const metadata: Metadata = {
     "Abuja local news",
     "Lagos local news",
   ],
-  authors: [{ name: "Delta Updates Editorial Desk" }],
+  authors: [{ name: "Delta Update Editorial Desk" }],
   openGraph: {
     type: "website",
     locale: "en_NG",
-    siteName: "Delta Updates",
-    title: "Delta Updates | Independent Local News from Across Nigeria",
+    siteName: "Delta Update",
+    title: "Delta Update | Independent Local News from Across Nigeria",
     description: siteDescription,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Delta Updates | Independent Local News from Across Nigeria",
+    title: "Delta Update | Independent Local News from Across Nigeria",
     description: siteDescription,
   },
 };

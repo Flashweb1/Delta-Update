@@ -110,10 +110,10 @@ export default function Navbar({
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
 
-            <Link href="/" className="group flex min-w-0 items-center" aria-label="Delta Updates home">
+            <Link href="/" className="group flex min-w-0 items-center" aria-label="Delta Update home">
               <Image
                 src="/delta-updates-wordmark.png"
-                alt="Delta Updates"
+                alt="Delta Update"
                 width={599}
                 height={282}
                 priority

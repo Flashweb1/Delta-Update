@@ -131,7 +131,7 @@ const EMPTY_FORM: ArticleForm = {
   content: "",
   category: "Cities & Communities",
   lga: "Nationwide",
-  authorName: "Delta Updates Desk",
+  authorName: "Delta Update Desk",
   authorRole: "Correspondent",
   imageUrl: "/images/delta-updates-hero.jpg",
   imageCredit: "",
@@ -491,10 +491,10 @@ export default function AdminPage() {
       {/* Fixed, grouped newsroom navigation */}
       <aside className={`fixed inset-y-0 left-0 z-50 flex w-[258px] flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex h-[76px] items-center justify-between border-b border-slate-100 px-5">
-          <Link href="/admin" className="flex items-center gap-3" aria-label="Delta Updates newsroom home">
+          <Link href="/admin" className="flex items-center gap-3" aria-label="Delta Update newsroom home">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ba202c] text-sm font-black tracking-[-0.08em] text-white">DU</span>
             <span>
-              <span className="block font-serif text-[17px] font-bold leading-5 tracking-tight text-[#102b49]">Delta Updates</span>
+              <span className="block font-serif text-[17px] font-bold leading-5 tracking-tight text-[#102b49]">Delta Update</span>
               <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">Newsroom workspace</span>
             </span>
           </Link>
@@ -618,10 +618,10 @@ export default function AdminPage() {
         <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#ba202c]">Delta Updates · Editorial</p>
+              <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#ba202c]">Delta Update · Editorial</p>
               <h2 className="font-serif text-2xl font-bold tracking-tight text-[#102b49] sm:text-[30px]">{activeTab === "overview" ? "Good day, newsroom" : currentTitle}</h2>
               <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-                {activeTab === "overview" ? "Your publishing activity and audience at a glance." : "Manage your Delta Updates editorial workflow."}
+                {activeTab === "overview" ? "Your publishing activity and audience at a glance." : "Manage your Delta Update editorial workflow."}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -973,7 +973,7 @@ export default function AdminPage() {
           )}
 
           <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-[10px] text-slate-400">
-            <span>Delta Updates Editorial Workspace</span>
+            <span>Delta Update Editorial Workspace</span>
             <span className="inline-flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> PostgreSQL · Drizzle ORM</span>
           </footer>
         </main>
@@ -1008,7 +1008,7 @@ export default function AdminPage() {
                   </label>
                 </div>
                 <input value={articleForm.imageUrl} onChange={(event) => setArticleForm({ ...articleForm, imageUrl: event.target.value })} placeholder="https://… or /images/…" className="mt-3 h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
-                <input value={articleForm.imageCredit} onChange={(event) => setArticleForm({ ...articleForm, imageCredit: event.target.value })} placeholder={"Photo credit shown under the image (optional, e.g. “Photo: Jane Doe / Delta Updates”)"} className="mt-2 h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
+                <input value={articleForm.imageCredit} onChange={(event) => setArticleForm({ ...articleForm, imageCredit: event.target.value })} placeholder={"Photo credit shown under the image (optional, e.g. “Photo: Jane Doe / Delta Update”)"} className="mt-2 h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   {IMAGE_PRESETS.map((preset) => <button key={preset.label} type="button" onClick={() => setArticleForm({ ...articleForm, imageUrl: preset.url })} className={`rounded-md border px-2 py-1.5 text-[9px] font-semibold transition ${articleForm.imageUrl === preset.url ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}>{preset.label}</button>)}
                   <button type="button" onClick={() => setLibraryOpen((open) => !open)} className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1.5 text-[9px] font-bold text-slate-600 transition hover:bg-slate-50"><ImagePlus className="h-3 w-3" /> {libraryOpen ? "Hide library" : `Media library (${mediaItems.length})`}</button>

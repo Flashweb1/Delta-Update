@@ -32,14 +32,14 @@ export default function Footer({
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow">
                 <Image
                   src="/delta-updates-icon.png"
-                  alt="Delta Updates logo"
+                  alt="Delta Update logo"
                   width={466}
                   height={401}
                   className="h-full w-auto object-contain"
                 />
               </span>
               <span>
-                <span className="block font-serif text-xl font-bold tracking-tight text-white">Delta <span className="font-sans uppercase text-red-400">Updates</span></span>
+                <span className="block font-serif text-xl font-bold tracking-tight text-white">Delta <span className="font-sans uppercase text-red-400">Update</span></span>
                 <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-blue-300">Independent local journalism · Nationwide</span>
               </span>
             </div>
@@ -99,7 +99,7 @@ export default function Footer({
         </div>
 
         <div className="flex flex-col items-center justify-between gap-3 pt-5 text-[10px] text-slate-500 sm:flex-row">
-          <p>© {currentYear} Delta Updates Media Network. All rights reserved.</p>
+          <p>© {currentYear} Delta Update Media Network. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <span>Independent reporting</span><span aria-hidden="true">·</span><span>Community first</span><span aria-hidden="true">·</span><span>News · People · Development</span>
           </div>

@@ -93,7 +93,7 @@ export default async function StoryPage({ params }: StoryPageProps) {
             <div className="mb-4 flex items-end justify-between border-b-2 border-brand-ink pb-2.5">
               <h2 id="more-stories" className="flex items-center gap-2.5 font-serif text-lg font-bold tracking-tight text-brand-ink">
                 <span className="inline-block h-6 w-1 rounded-full bg-brand-red" aria-hidden="true" />
-                More from Delta Updates
+                More from Delta Update
               </h2>
               <Link href="/" className="inline-flex items-center gap-0.5 text-xs font-bold text-brand-red hover:underline">
                 All stories <ChevronRight className="h-3.5 w-3.5" />

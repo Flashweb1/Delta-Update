@@ -112,7 +112,7 @@ export default function ArticleReader({ article, onLike, onViewed }: ArticleRead
   };
 
   const handleShareWhatsApp = () => {
-    const text = encodeURIComponent(`*${article.title}*\nRead on Delta Updates: ${storyUrl()}`);
+    const text = encodeURIComponent(`*${article.title}*\nRead on Delta Update: ${storyUrl()}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
 
@@ -245,7 +245,7 @@ export default function ArticleReader({ article, onLike, onViewed }: ArticleRead
             </div>
             <div>
               <p className="text-sm font-bold text-slate-900">{article.authorName}</p>
-              <p className="text-slate-500">{article.authorRole} • Delta Updates</p>
+              <p className="text-slate-500">{article.authorRole} • Delta Update</p>
             </div>
           </div>
 
@@ -270,7 +270,7 @@ export default function ArticleReader({ article, onLike, onViewed }: ArticleRead
           className="max-h-[420px] w-full object-cover"
         />
         <div className="flex items-center justify-between bg-slate-900/90 px-3 py-1.5 text-[11px] text-slate-300">
-          <span>{article.imageCredit || "Image: Delta Updates newsroom"}</span>
+          <span>{article.imageCredit || "Image: Delta Update newsroom"}</span>
           <span>LGA: {article.lga}</span>
         </div>
       </div>

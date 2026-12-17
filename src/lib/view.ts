@@ -211,7 +211,7 @@ export function articleInsertRow(input: ArticleInput, slug: string): NewArticle 
     body: contentToBody(input.content),
     category: input.category,
     tags: buildTags(input),
-    author: input.authorName?.trim() || "Delta Updates Newsroom",
+    author: input.authorName?.trim() || "Delta Update Newsroom",
     authorRole: input.authorRole?.trim() || "Staff Reporter",
     publishedAt: displayDate(now),
     publishedAtTs: now,
@@ -233,7 +233,7 @@ export function articleUpdateRow(input: ArticleInput, baseTags: string[] = []): 
   if (input.summary !== undefined) row.dek = input.summary;
   if (input.content !== undefined) row.body = contentToBody(input.content);
   if (input.category !== undefined) row.category = input.category;
-  if (input.authorName !== undefined) row.author = input.authorName.trim() || "Delta Updates Newsroom";
+  if (input.authorName !== undefined) row.author = input.authorName.trim() || "Delta Update Newsroom";
   if (input.authorRole !== undefined) row.authorRole = input.authorRole.trim() || "Staff Reporter";
   if (input.imageUrl !== undefined) row.image = input.imageUrl.trim() || DEFAULT_IMAGE;
   if (input.imageCredit !== undefined) row.imageCredit = input.imageCredit?.trim() || null;

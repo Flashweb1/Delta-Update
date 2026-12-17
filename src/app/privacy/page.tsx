@@ -3,14 +3,14 @@ import LegalLayout from "@/components/LegalLayout";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What data Delta Updates collects, why, and how to control it.",
+  description: "What data Delta Update collects, why, and how to control it.",
 };
 
 export default function PrivacyPage() {
   return (
     <LegalLayout title="Privacy Policy" subtitle="Last updated 16 December 2026.">
       <p>
-        This policy explains what personal data Delta Updates collects when you use this site, why,
+        This policy explains what personal data Delta Update collects when you use this site, why,
         and the choices you have. It is written to be read, not just published — if anything here
         is unclear, email <a href="mailto:newsroom@deltaupdates.ng">newsroom@deltaupdates.ng</a>.
       </p>

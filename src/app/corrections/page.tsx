@@ -3,7 +3,7 @@ import LegalLayout from "@/components/LegalLayout";
 
 export const metadata: Metadata = {
   title: "Corrections Policy",
-  description: "How Delta Updates handles corrections to published stories.",
+  description: "How Delta Update handles corrections to published stories.",
 };
 
 export default function CorrectionsPage() {

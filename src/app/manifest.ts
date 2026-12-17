@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Delta Updates",
-    short_name: "Delta Updates",
+    name: "Delta Update",
+    short_name: "Delta Update",
     description: "Independent local news from across Nigeria, rooted in Delta State.",
     id: "/",
     start_url: "/",

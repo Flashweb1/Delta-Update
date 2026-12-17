@@ -3,7 +3,7 @@ import LegalLayout from "@/components/LegalLayout";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "How to reach the Delta Updates newsroom with tips, corrections, or press inquiries.",
+  description: "How to reach the Delta Update newsroom with tips, corrections, or press inquiries.",
 };
 
 export default function ContactPage() {
@@ -40,7 +40,7 @@ export default function ContactPage() {
       </p>
 
       <h2>Postal address</h2>
-      <p>Delta Updates Media Network — Delta State, Nigeria.</p>
+      <p>Delta Update Media Network — Delta State, Nigeria.</p>
     </LegalLayout>
   );
 }

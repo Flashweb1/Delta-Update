@@ -3,7 +3,7 @@ import LegalLayout from "@/components/LegalLayout";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "The terms that apply to using the Delta Updates website.",
+  description: "The terms that apply to using the Delta Update website.",
 };
 
 export default function TermsPage() {

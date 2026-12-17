@@ -3,14 +3,14 @@ import LegalLayout from "@/components/LegalLayout";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "What Delta Updates covers, how we work, and why we started in Delta State.",
+  description: "What Delta Update covers, how we work, and why we started in Delta State.",
 };
 
 export default function AboutPage() {
   return (
-    <LegalLayout title="About Delta Updates" subtitle="Independent local journalism, rooted in Delta State.">
+    <LegalLayout title="About Delta Update" subtitle="Independent local journalism, rooted in Delta State.">
       <p>
-        Delta Updates is a local news desk founded in Delta State, Nigeria, covering the stories
+        Delta Update is a local news desk founded in Delta State, Nigeria, covering the stories
         that affect daily life in our towns and cities: government and policy, business and the
         local economy, security, infrastructure, culture, and sport. We built the site to go
         nationwide over time, with Delta State as our starting point and editorial home base.
@@ -35,7 +35,7 @@ export default function AboutPage() {
 
       <h2>Funding and independence</h2>
       <p>
-        Delta Updates is editorially independent. Our coverage decisions are made by our newsroom,
+        Delta Update is editorially independent. Our coverage decisions are made by our newsroom,
         not by advertisers, sponsors, or any government or political office.
       </p>
 

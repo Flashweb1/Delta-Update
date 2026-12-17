@@ -47,7 +47,7 @@ export default function ArticleModal({ article, onClose, onLike, onViewed }: Art
           <div className="flex min-w-0 items-center space-x-2">
             <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-red-500"></span>
             <span className="text-xs font-bold uppercase tracking-wider text-red-400">
-              Delta Updates Reader
+              Delta Update Reader
             </span>
             <span className="text-blue-300">•</span>
             <span id="article-modal-title" className="truncate text-xs font-medium text-slate-300">

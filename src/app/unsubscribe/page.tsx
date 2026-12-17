@@ -5,7 +5,7 @@ import UnsubscribeForm from "./UnsubscribeForm";
 
 export const metadata: Metadata = {
   title: "Unsubscribe",
-  description: "Stop receiving the Delta Updates newsletter.",
+  description: "Stop receiving the Delta Update newsletter.",
 };
 
 export default function UnsubscribePage() {

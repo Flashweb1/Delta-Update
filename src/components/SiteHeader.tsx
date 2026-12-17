@@ -8,10 +8,10 @@ export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)]">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex min-w-0 shrink-0 items-center" aria-label="Delta Updates home">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center" aria-label="Delta Update home">
           <Image
             src="/delta-updates-wordmark.png"
-            alt="Delta Updates"
+            alt="Delta Update"
             width={599}
             height={282}
             className="h-9 w-auto sm:h-10"

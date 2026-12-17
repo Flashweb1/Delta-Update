@@ -80,7 +80,7 @@ export default function SubmitTipModal({ isOpen, onClose }: SubmitTipModalProps)
             </div>
             <div>
               <h3 className="font-bold text-sm">Send a News Tip / Whistleblower Scoop</h3>
-              <p className="text-[11px] text-blue-200">Confidential Editorial Desk • Delta Updates Nigeria</p>
+              <p className="text-[11px] text-blue-200">Confidential Editorial Desk • Delta Update Nigeria</p>
             </div>
           </div>
           <button
