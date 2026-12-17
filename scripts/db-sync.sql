@@ -63,20 +63,11 @@ CREATE TABLE IF NOT EXISTS public.rate_limits (
   reset_at   timestamptz NOT NULL
 );
 
--- 8. Row Level Security: HELD BACK pending confirmation that no other app/client
--- reads or writes these tables via Supabase's REST/Realtime API (PostgREST)
--- with the anon key. Enabling it with no policies (as below) would lock that
--- access path out entirely. This app's own DATABASE_URL pool connection is
--- unaffected either way. Uncomment and run once confirmed safe:
---
--- ALTER TABLE public.articles ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.media ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.admins ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.pending_users ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.site_config ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.news_tips ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.poll_votes ENABLE ROW LEVEL SECURITY;
--- ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
+-- 8. Row Level Security for the tables this app created. The original tables
+-- already have RLS and policies. These three had none, so Supabase's REST API
+-- (anon key) could read them directly, including reporters' contact details in
+-- news_tips. This app connects through the server-side pool (DATABASE_URL), which
+-- RLS does not restrict. No policies are added, so REST access stays fully closed.
+ALTER TABLE public.news_tips ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.poll_votes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
