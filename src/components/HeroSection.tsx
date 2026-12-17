@@ -70,7 +70,7 @@ export default function HeroSection({
               <span className="inline-flex items-center gap-1 rounded-md bg-red-600 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-md">
                 <Flame className="h-3.5 w-3.5" /> Lead story
               </span>
-              <span className="rounded-md border border-blue-300/30 bg-blue-950/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+              <span className="rounded-md border border-blue-300/30 bg-blue-950/90 px-3 py-1 text-xs font-semibold text-white">
                 {featuredArticle.category}
               </span>
             </div>

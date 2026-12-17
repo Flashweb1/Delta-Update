@@ -70,7 +70,7 @@ export default function ArticleCard({
     return (
       <div
         onClick={() => onSelect(article)}
-        className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row cursor-pointer premium-card-hover"
+        className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl flex flex-col sm:flex-row cursor-pointer premium-card-hover"
       >
         <div className="sm:w-5/12 h-48 sm:h-auto relative overflow-hidden bg-slate-100 premium-img-zoom shrink-0">
           <Image
@@ -149,7 +149,7 @@ export default function ArticleCard({
   return (
     <div
       onClick={() => onSelect(article)}
-      className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer premium-card-hover"
+      className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs hover:shadow-xl flex flex-col cursor-pointer premium-card-hover"
     >
       <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-100 premium-img-zoom">
         <Image
@@ -169,7 +169,7 @@ export default function ArticleCard({
             </span>
           )}
         </div>
-        <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-black/60 backdrop-blur-xs text-white text-[9px] rounded font-semibold flex items-center space-x-1">
+        <div className="absolute bottom-2.5 right-2.5 px-2 py-0.5 bg-black/70 text-white text-[9px] rounded font-semibold flex items-center space-x-1">
           <Clock className="w-3 h-3 text-red-300" />
           <span>{article.readTime}</span>
         </div>

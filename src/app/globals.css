@@ -60,21 +60,34 @@
   animation: pulseGlow 2.5s infinite ease-in-out;
 }
 
-/* Custom premium hover cards and card zoom effects */
+/* Card hover lift/zoom, limited to real mouse pointers. On touch screens a
+   tap or scroll leaves :hover stuck, and transforming large cards mid-scroll
+   caused rendering corruption (streaked tiles) in Android browsers. */
 .premium-card-hover {
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
 }
-.premium-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
-  border-color: rgba(186, 32, 44, 0.15);
-}
-
 .premium-img-zoom img {
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.premium-img-zoom:hover img {
-  transform: scale(1.05);
+@media (hover: hover) and (pointer: fine) {
+  .premium-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
+    border-color: rgba(186, 32, 44, 0.15);
+  }
+  .premium-img-zoom:hover img {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Custom scrollbar for news ticker and category tags */

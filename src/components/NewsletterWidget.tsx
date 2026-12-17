@@ -41,7 +41,7 @@ export default function NewsletterWidget() {
   return (
     <div className="bg-gradient-to-br from-[#0b2545] to-[#134074] rounded-2xl p-6 text-white shadow-md relative overflow-hidden">
       {/* Decorative accent */}
-      <div className="absolute -top-12 -right-12 w-32 h-32 bg-red-600/20 rounded-full blur-2xl pointer-events-none"></div>
+      <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[radial-gradient(circle,rgba(220,38,38,0.22),transparent_70%)] pointer-events-none"></div>
 
       <div className="flex items-center space-x-2 text-red-400 text-xs font-bold uppercase tracking-wider mb-2">
         <Mail className="w-4 h-4" />

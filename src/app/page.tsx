@@ -229,7 +229,7 @@ export default function HomePage() {
             <div className="space-y-4 rounded-2xl bg-gradient-to-r from-brand-navy via-brand-navy-light to-brand-navy-dark p-6 text-white shadow-lg">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="flex items-center space-x-2 text-xs font-extrabold uppercase tracking-wider text-red-400">
-                  <Radio className="h-4 w-4 animate-pulse text-red-500" />
+                  <Radio className="h-4 w-4 text-red-500" />
                   <span>Audio &amp; Multimedia Desk</span>
                 </span>
                 <span className="text-[11px] text-blue-200">National desk &middot; Asaba &amp; Warri hubs</span>
